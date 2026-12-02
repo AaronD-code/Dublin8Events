@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "446473785515",
+    "project_id": "dublin8events-7b53e",
+    "storage_bucket": "dublin8events-7b53e.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:446473785515:android:9f9f2a8c72000229d267ee",
+        "android_client_info": {
+          "package_name": "com.example.dublin8events"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCXDnFi9YIqnqGbMmBBfI3Ffjws_SYEV6I"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
