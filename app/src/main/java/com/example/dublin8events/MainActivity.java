@@ -14,6 +14,7 @@ import com.google.firebase.firestore.FirebaseFirestore;
 
 import java.util.HashMap;
 import java.util.Map;
+import android.content.Intent;
 
 public class MainActivity extends AppCompatActivity {
 
@@ -85,7 +86,7 @@ public class MainActivity extends AppCompatActivity {
                 .addOnSuccessListener(document -> {
 
                     if (document.exists()) {
-                        showMessage("Login successful");
+                        openDashboard();
                         return;
                     }
 
@@ -96,8 +97,7 @@ public class MainActivity extends AppCompatActivity {
 
                     db.collection("users").document(userId)
                             .set(user)
-                            .addOnSuccessListener(unused ->
-                                    showMessage("User profile created successfully"))
+                            .addOnSuccessListener(unused -> openDashboard())
                             .addOnFailureListener(e ->
                                     showMessage("Profile creation failed. Please log in again."));
                 })
@@ -127,5 +127,11 @@ public class MainActivity extends AppCompatActivity {
     // Display feedback to the user
     private void showMessage(String message) {
         Toast.makeText(this, message, Toast.LENGTH_LONG).show();
+    }
+    // Open the dashboard after successful authentication
+    private void openDashboard() {
+        Intent intent = new Intent(this, DashboardActivity.class);
+        startActivity(intent);
+        finish();
     }
 }
