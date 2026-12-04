@@ -94,6 +94,10 @@ public class DashboardActivity extends AppCompatActivity {
             Intent intent = new Intent(this, EventsActivity.class);
             startActivity(intent);
         });
+        findViewById(R.id.addEventButton).setOnClickListener(v -> {
+            Intent intent = new Intent(this, AddEventActivity.class);
+            startActivity(intent);
+        });
     }
 
     // Display regular user options
