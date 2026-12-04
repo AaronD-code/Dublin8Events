@@ -1,4 +1,3 @@
-
 package com.example.dublin8events;
 
 import android.os.Bundle;
@@ -18,6 +17,7 @@ import java.util.ArrayList;
 
 import android.widget.AdapterView;
 import android.widget.Spinner;
+import android.content.Intent;
 
 public class EventsActivity extends AppCompatActivity {
 
@@ -56,6 +56,18 @@ public class EventsActivity extends AppCompatActivity {
         );
 
         eventsListView.setAdapter(adapter);
+
+        // Open the selected event's details
+        eventsListView.setOnItemClickListener((parent, view, position, id) -> {
+
+            Event selectedEvent = filteredEvents.get(position);
+
+            Intent intent = new Intent(this, EventDetailsActivity.class);
+
+            intent.putExtra("eventId", selectedEvent.getEventId());
+
+            startActivity(intent);
+        });
 
         categoryFilterSpinner = findViewById(R.id.categoryFilterSpinner);
 
