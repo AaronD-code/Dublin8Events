@@ -89,6 +89,11 @@ public class DashboardActivity extends AppCompatActivity {
 
         importButton.setVisibility(View.VISIBLE);
         importButton.setOnClickListener(v -> importSampleEvents());
+
+        findViewById(R.id.manageEventsButton).setOnClickListener(v -> {
+            Intent intent = new Intent(this, EventsActivity.class);
+            startActivity(intent);
+        });
     }
 
     // Display regular user options
@@ -110,6 +115,11 @@ public class DashboardActivity extends AppCompatActivity {
         findViewById(R.id.createSurveyButton).setVisibility(View.GONE);
         findViewById(R.id.viewFeedbackButton).setVisibility(View.GONE);
         findViewById(R.id.importEventsButton).setVisibility(View.GONE);
+
+        findViewById(R.id.browseEventsButton).setOnClickListener(v -> {
+            Intent intent = new Intent(this, EventsActivity.class);
+            startActivity(intent);
+        });
     }
 
     // Sign out and return to the login screen
