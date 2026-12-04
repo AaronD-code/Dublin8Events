@@ -16,6 +16,9 @@ import com.google.firebase.firestore.QueryDocumentSnapshot;
 
 import java.util.ArrayList;
 
+import android.widget.AdapterView;
+import android.widget.Spinner;
+
 public class EventsActivity extends AppCompatActivity {
 
     private FirebaseFirestore db;
@@ -26,6 +29,10 @@ public class EventsActivity extends AppCompatActivity {
     private final ArrayList<String> eventTitles = new ArrayList<>();
 
     private ArrayAdapter<String> adapter;
+
+    private Spinner categoryFilterSpinner;
+
+    private final ArrayList<Event> filteredEvents = new ArrayList<>();
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -50,6 +57,10 @@ public class EventsActivity extends AppCompatActivity {
 
         eventsListView.setAdapter(adapter);
 
+        categoryFilterSpinner = findViewById(R.id.categoryFilterSpinner);
+
+        setupCategoryFilter();
+
         loadEvents();
     }
 
@@ -71,15 +82,9 @@ public class EventsActivity extends AppCompatActivity {
                         Event event = document.toObject(Event.class);
 
                         events.add(event);
-
-                        String displayText = event.getTitle()
-                                + "\n" + event.getCategory()
-                                + "\n" + event.getVenueName();
-
-                        eventTitles.add(displayText);
                     }
 
-                    adapter.notifyDataSetChanged();
+                    applyCategoryFilter();
 
                     progressBar.setVisibility(View.GONE);
 
@@ -98,5 +103,76 @@ public class EventsActivity extends AppCompatActivity {
 
     private void showMessage(String message) {
         Toast.makeText(this, message, Toast.LENGTH_LONG).show();
+    }
+    // Configure the category dropdown
+    private void setupCategoryFilter() {
+
+        String[] categories = {
+                "All Categories",
+                "Arts & Culture",
+                "Education & Skills",
+                "Environment & Volunteering",
+                "Health & Wellbeing",
+                "Sustainability & Makers",
+                "Family & Youth",
+                "Advice & Support",
+                "Social & Integration",
+                "Other"
+        };
+
+        ArrayAdapter<String> categoryAdapter = new ArrayAdapter<>(
+                this,
+                android.R.layout.simple_spinner_item,
+                categories
+        );
+
+        categoryAdapter.setDropDownViewResource(
+                android.R.layout.simple_spinner_dropdown_item);
+
+        categoryFilterSpinner.setAdapter(categoryAdapter);
+
+        categoryFilterSpinner.setOnItemSelectedListener(
+                new AdapterView.OnItemSelectedListener() {
+
+                    @Override
+                    public void onItemSelected(AdapterView<?> parent,
+                                               View view,
+                                               int position,
+                                               long id) {
+
+                        applyCategoryFilter();
+                    }
+
+                    @Override
+                    public void onNothingSelected(AdapterView<?> parent) {
+                    }
+                });
+    }
+
+    // Display only events matching the selected category
+    private void applyCategoryFilter() {
+
+        String selectedCategory =
+                categoryFilterSpinner.getSelectedItem().toString();
+
+        filteredEvents.clear();
+        eventTitles.clear();
+
+        for (Event event : events) {
+
+            if ("All Categories".equals(selectedCategory)
+                    || selectedCategory.equals(event.getCategory())) {
+
+                filteredEvents.add(event);
+
+                String displayText = event.getTitle()
+                        + "\n" + event.getCategory()
+                        + "\n" + event.getVenueName();
+
+                eventTitles.add(displayText);
+            }
+        }
+
+        adapter.notifyDataSetChanged();
     }
 }
