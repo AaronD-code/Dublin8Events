@@ -84,6 +84,11 @@ public class DashboardActivity extends AppCompatActivity {
         findViewById(R.id.manageEventsButton).setVisibility(View.VISIBLE);
         findViewById(R.id.createSurveyButton).setVisibility(View.VISIBLE);
         findViewById(R.id.viewFeedbackButton).setVisibility(View.VISIBLE);
+
+        Button importButton = findViewById(R.id.importEventsButton);
+
+        importButton.setVisibility(View.VISIBLE);
+        importButton.setOnClickListener(v -> importSampleEvents());
     }
 
     // Display regular user options
@@ -104,6 +109,7 @@ public class DashboardActivity extends AppCompatActivity {
         findViewById(R.id.manageEventsButton).setVisibility(View.GONE);
         findViewById(R.id.createSurveyButton).setVisibility(View.GONE);
         findViewById(R.id.viewFeedbackButton).setVisibility(View.GONE);
+        findViewById(R.id.importEventsButton).setVisibility(View.GONE);
     }
 
     // Sign out and return to the login screen
@@ -122,5 +128,30 @@ public class DashboardActivity extends AppCompatActivity {
 
     private void showMessage(String message) {
         Toast.makeText(this, message, Toast.LENGTH_SHORT).show();
+    }
+    // Import the supplied community events into Firestore
+    private void importSampleEvents() {
+
+        Button importButton = findViewById(R.id.importEventsButton);
+
+        importButton.setEnabled(false);
+
+        showMessage("Importing events...");
+
+        EventImporter.importEvents(this,
+                new EventImporter.ImportCallback() {
+
+                    @Override
+                    public void onSuccess(int count) {
+                        showMessage(count + " events imported successfully");
+                        importButton.setEnabled(true);
+                    }
+
+                    @Override
+                    public void onFailure(String message) {
+                        showMessage("Import failed: " + message);
+                        importButton.setEnabled(true);
+                    }
+                });
     }
 }

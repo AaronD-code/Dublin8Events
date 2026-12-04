@@ -48,6 +48,13 @@
         android:text="My Subscriptions" />
 
     <Button
+        android:id="@+id/importEventsButton"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Import Sample Events"
+        android:visibility="gone" />
+
+    <Button
         android:id="@+id/addEventButton"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
