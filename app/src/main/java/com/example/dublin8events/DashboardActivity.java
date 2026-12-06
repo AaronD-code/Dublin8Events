@@ -128,6 +128,10 @@ public class DashboardActivity extends AppCompatActivity {
             Intent intent = new Intent(this, MapActivity.class);
             startActivity(intent);
         });
+        findViewById(R.id.calendarButton).setOnClickListener(v -> {
+            Intent intent = new Intent(this, CalendarActivity.class);
+            startActivity(intent);
+        });
     }
 
     // Sign out and return to the login screen
