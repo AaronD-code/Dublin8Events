@@ -26,6 +26,11 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.TimeZone;
 
+import android.location.Address;
+import android.location.Geocoder;
+import android.widget.TextView;
+import java.util.List;
+
 public class AddEventActivity extends AppCompatActivity {
 
     private EditText titleInput;
@@ -73,6 +78,9 @@ public class AddEventActivity extends AppCompatActivity {
         saveButton = findViewById(R.id.saveEventButton);
 
         setupCategories();
+
+        findViewById(R.id.findCoordinatesButton)
+                .setOnClickListener(v -> findCoordinates());
 
         startDateButton.setOnClickListener(v -> selectDate(true));
         endDateButton.setOnClickListener(v -> selectDate(false));
@@ -319,4 +327,95 @@ public class AddEventActivity extends AppCompatActivity {
     private void showMessage(String message) {
         Toast.makeText(this, message, Toast.LENGTH_LONG).show();
     }
+
+    // Automatically retrieve coordinates from the venue address
+    private void findCoordinates() {
+
+        String address = getText(addressInput);
+
+        if (address.isEmpty()) {
+            addressInput.setError("Please enter a venue address");
+            return;
+        }
+
+        Button findButton =
+                findViewById(R.id.findCoordinatesButton);
+
+        TextView status =
+                findViewById(R.id.coordinatesStatus);
+
+        if (!Geocoder.isPresent()) {
+            status.setText("Address lookup unavailable. Enter coordinates manually.");
+            return;
+        }
+
+        findButton.setEnabled(false);
+
+        status.setText("Searching for address...");
+
+        // Perform the network lookup away from the UI thread
+        new Thread(() -> {
+
+            try {
+
+                Geocoder geocoder =
+                        new Geocoder(this, Locale.UK);
+
+                List<Address> results =
+                        geocoder.getFromLocationName(
+                                address + ", Ireland", 1);
+
+                runOnUiThread(() -> {
+
+                    if (isFinishing() || isDestroyed()) {
+                        return;
+                    }
+
+                    findButton.setEnabled(true);
+
+                    if (!address.equals(getText(addressInput))) {
+                        status.setText("Address changed. Please search again.");
+                        return;
+                    }
+
+                    if (results != null && !results.isEmpty()) {
+
+                        Address location = results.get(0);
+
+                        latitudeInput.setText(
+                                String.valueOf(location.getLatitude()));
+
+                        longitudeInput.setText(
+                                String.valueOf(location.getLongitude()));
+
+                        status.setText(
+                                "Location found: "
+                                        + location.getAddressLine(0)
+                                        + ". Please verify the result.");
+
+                    } else {
+
+                        status.setText(
+                                "Address not found. Try a more specific address.");
+                    }
+                });
+
+            } catch (Exception e) {
+
+                runOnUiThread(() -> {
+
+                    if (isFinishing() || isDestroyed()) {
+                        return;
+                    }
+
+                    findButton.setEnabled(true);
+
+                    status.setText(
+                            "Location lookup failed. Enter coordinates manually.");
+                });
+            }
+
+        }).start();
+    }
+
 }

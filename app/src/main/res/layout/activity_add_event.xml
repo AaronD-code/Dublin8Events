@@ -89,6 +89,20 @@
             android:inputType="textPostalAddress"
             android:minHeight="48dp" />
 
+        <Button
+            android:id="@+id/findCoordinatesButton"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Find Coordinates from Address" />
+
+        <TextView
+            android:id="@+id/coordinatesStatus"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Enter an address to automatically find coordinates."
+            android:textSize="14sp"
+            android:layout_marginBottom="8dp" />
+
         <EditText
             android:id="@+id/eventLatitudeInput"
             android:layout_width="match_parent"
