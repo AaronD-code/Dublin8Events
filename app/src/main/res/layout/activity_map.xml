@@ -39,14 +39,14 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:text="Find Nearby Events"
-        android:visibility="gone" />
+        android:visibility="visible" />
 
     <Button
         android:id="@+id/showAllEventsButton"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:text="Show All Events"
-        android:visibility="gone" />
+        android:visibility="visible" />
 
     <Button
         android:id="@+id/mapBackButton"
