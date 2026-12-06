@@ -1,5 +1,16 @@
-<?xml version="1.0" encoding="utf-8"?>
 <resources>
+
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
+
+    <color name="primary_green">#176B4D</color>
+    <color name="secondary_teal">#356B70</color>
+    <color name="light_background">#F5F8F5</color>
+    <color name="light_text">#17241E</color>
+
+    <color name="dark_primary">#83D5AE</color>
+    <color name="dark_secondary">#9CD0D4</color>
+    <color name="dark_background">#121C17</color>
+    <color name="dark_text">#E3EFE7</color>
+
 </resources>
