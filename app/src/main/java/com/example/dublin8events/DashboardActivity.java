@@ -132,6 +132,10 @@ public class DashboardActivity extends AppCompatActivity {
             Intent intent = new Intent(this, CalendarActivity.class);
             startActivity(intent);
         });
+        findViewById(R.id.subscriptionsButton).setOnClickListener(v -> {
+            Intent intent = new Intent(this, SubscriptionsActivity.class);
+            startActivity(intent);
+        });
     }
 
     // Sign out and return to the login screen
