@@ -22,6 +22,10 @@ import java.util.HashMap;
 import java.util.Locale;
 import java.util.Map;
 
+import android.content.Intent;
+import android.content.ActivityNotFoundException;
+import android.provider.CalendarContract;
+
 public class EventDetailsActivity extends AppCompatActivity {
 
     private FirebaseFirestore db;
@@ -168,6 +172,12 @@ public class EventDetailsActivity extends AppCompatActivity {
     // Display event information
     private void displayEvent(Event event) {
 
+        Button calendarButton = findViewById(R.id.addToCalendarButton);
+
+        calendarButton.setEnabled(true);
+
+        calendarButton.setOnClickListener(v -> addToCalendar(event));
+
         setText(R.id.detailTitle, event.getTitle());
 
         setText(R.id.detailCategory, event.getCategory());
@@ -229,4 +239,52 @@ public class EventDetailsActivity extends AppCompatActivity {
     private void showMessage(String message) {
         Toast.makeText(this, message, Toast.LENGTH_LONG).show();
     }
+
+    // Add an event to the user's phone calendar
+    private void addToCalendar(Event event) {
+
+        try {
+
+            long startTime = Instant.parse(
+                    event.getStartDate()).toEpochMilli();
+
+            long endTime = Instant.parse(
+                    event.getEndDate()).toEpochMilli();
+
+            if (startTime <= System.currentTimeMillis()) {
+                showMessage("This event has already started or passed");
+                return;
+            }
+
+            Intent intent = new Intent(Intent.ACTION_INSERT);
+
+            intent.setData(CalendarContract.Events.CONTENT_URI);
+
+            intent.putExtra(CalendarContract.Events.TITLE,
+                    event.getTitle());
+
+            intent.putExtra(CalendarContract.Events.DESCRIPTION,
+                    event.getDescription());
+
+            intent.putExtra(CalendarContract.Events.EVENT_LOCATION,
+                    event.getVenueName() + ", " + event.getAddress());
+
+            intent.putExtra(CalendarContract.EXTRA_EVENT_BEGIN_TIME,
+                    startTime);
+
+            intent.putExtra(CalendarContract.EXTRA_EVENT_END_TIME,
+                    endTime);
+
+            startActivity(intent);
+
+        } catch (ActivityNotFoundException e) {
+
+            showMessage("No calendar application installed");
+
+        } catch (Exception e) {
+
+            showMessage("Unable to add event to calendar");
+        }
+    }
+
 }
