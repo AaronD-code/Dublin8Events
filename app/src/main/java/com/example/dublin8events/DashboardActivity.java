@@ -102,6 +102,10 @@ public class DashboardActivity extends AppCompatActivity {
             Intent intent = new Intent(this, CreateSurveyActivity.class);
             startActivity(intent);
         });
+        findViewById(R.id.viewFeedbackButton).setOnClickListener(v -> {
+            Intent intent = new Intent(this, FeedbackActivity.class);
+            startActivity(intent);
+        });
     }
 
     // Display regular user options
