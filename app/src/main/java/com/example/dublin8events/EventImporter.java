@@ -24,7 +24,7 @@ public class EventImporter {
         void onFailure(String message);
     }
 
-    // Read the supplied JSON file and upload events
+    // Read events from the JSON file
     public static void importEvents(Context context,
                                     ImportCallback callback) {
 
@@ -109,7 +109,7 @@ public class EventImporter {
                         .document(eventId), data);
             }
 
-            // Upload all events together
+            // Save the events in one batch
             batch.commit()
                     .addOnSuccessListener(unused ->
                             callback.onSuccess(events.length()))

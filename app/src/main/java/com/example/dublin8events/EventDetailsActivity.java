@@ -66,7 +66,7 @@ public class EventDetailsActivity extends AppCompatActivity {
             return;
         }
 
-        // Each user has their own subscriptions
+        // Store subscriptions under the signed-in user
         subscriptionRef = db.collection("users")
                 .document(user.getUid())
                 .collection("subscriptions")
@@ -75,7 +75,7 @@ public class EventDetailsActivity extends AppCompatActivity {
         loadEventDetails();
     }
 
-    // Retrieve event information
+    // Load event details from Firestore
     private void loadEventDetails() {
 
         db.collection("events").document(eventId)
@@ -99,7 +99,7 @@ public class EventDetailsActivity extends AppCompatActivity {
                 });
     }
 
-    // Check whether the user is already subscribed
+    // Check if the event is already saved
     private void checkSubscription() {
 
         subscriptionRef.get(Source.SERVER)
@@ -115,7 +115,7 @@ public class EventDetailsActivity extends AppCompatActivity {
                         showMessage("Unable to check subscription"));
     }
 
-    // Subscribe or unsubscribe from the event
+
     private void toggleSubscription() {
 
         subscribeButton.setEnabled(false);
@@ -174,7 +174,7 @@ public class EventDetailsActivity extends AppCompatActivity {
         }
     }
 
-    // Display event information
+
     private void displayEvent(Event event) {
 
         Button calendarButton = findViewById(R.id.addToCalendarButton);
@@ -214,7 +214,7 @@ public class EventDetailsActivity extends AppCompatActivity {
                 "Recurrence: " + event.getRecurrence());
     }
 
-    // Format event dates in Irish local time
+    // Show dates in Irish local time
     private String formatDate(String date) {
 
         if (date == null || date.isEmpty()) {
@@ -245,7 +245,7 @@ public class EventDetailsActivity extends AppCompatActivity {
         Toast.makeText(this, message, Toast.LENGTH_LONG).show();
     }
 
-    // Add an event to the user's phone calendar
+    // Open the phone calendar with the event details
     private void addToCalendar(Event event) {
 
         try {
@@ -292,7 +292,7 @@ public class EventDetailsActivity extends AppCompatActivity {
         }
     }
 
-    // Retrieve the survey associated with this event
+    // Load the survey for this event
     private void loadSurvey() {
 
         FirebaseUser user = FirebaseAuth.getInstance()
@@ -328,7 +328,7 @@ public class EventDetailsActivity extends AppCompatActivity {
                         showMessage("Unable to load event survey"));
     }
 
-    // Check whether the user has already submitted feedback
+    // Check if feedback has already been sent
     private void checkSurveyResponse(
             DocumentReference responseRef) {
 
@@ -370,7 +370,7 @@ public class EventDetailsActivity extends AppCompatActivity {
                                 "Unable to check previous feedback"));
     }
 
-    // Validate and submit the user's feedback
+    // Check and save feedback
     private void submitSurveyResponse(
             DocumentReference responseRef) {
 
@@ -423,7 +423,7 @@ public class EventDetailsActivity extends AppCompatActivity {
                 });
     }
 
-    // Prevent duplicate survey responses
+    // Disable the form after submission
     private void markSurveyCompleted() {
 
         findViewById(R.id.surveyRating).setEnabled(false);

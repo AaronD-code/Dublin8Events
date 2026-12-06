@@ -18,7 +18,7 @@ public class Event {
     private int capacity;
     private boolean free;
 
-    // Empty constructor required by Firestore
+    // Firestore needs an empty constructor
     public Event() {
     }
 

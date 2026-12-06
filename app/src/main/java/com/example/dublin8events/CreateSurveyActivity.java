@@ -63,7 +63,7 @@ public class CreateSurveyActivity extends AppCompatActivity {
         checkAdminAccess();
     }
 
-    // Verify administrator access
+    // Check admin access
     private void checkAdminAccess() {
 
         FirebaseUser user = FirebaseAuth.getInstance()
@@ -92,7 +92,7 @@ public class CreateSurveyActivity extends AppCompatActivity {
                 });
     }
 
-    // Populate the event dropdown
+    // Load events for the dropdown
     private void loadEvents() {
 
         db.collection("events")
@@ -123,7 +123,7 @@ public class CreateSurveyActivity extends AppCompatActivity {
                         showMessage("Unable to load events"));
     }
 
-    // Validate and publish the survey
+    // Check the question before publishing
     private void saveSurvey() {
 
         String question = questionInput.getText()
@@ -145,7 +145,7 @@ public class CreateSurveyActivity extends AppCompatActivity {
 
         saveButton.setEnabled(false);
 
-        // Only one survey per event
+        // Check if this event already has a survey
         db.collection("surveys")
                 .document(event.getEventId())
                 .get(Source.SERVER)

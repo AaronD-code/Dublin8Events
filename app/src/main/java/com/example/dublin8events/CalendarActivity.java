@@ -54,7 +54,7 @@ public class CalendarActivity extends AppCompatActivity {
 
         eventList.setAdapter(adapter);
 
-        // Update events when a date is selected
+        // Refresh the list when the date changes
         calendar.setOnDateChangeListener(
                 (view, year, month, dayOfMonth) -> {
 
@@ -86,7 +86,7 @@ public class CalendarActivity extends AppCompatActivity {
         loadEvents();
     }
 
-    // Retrieve all events from Firebase
+    // Load events from Firestore
     private void loadEvents() {
 
         FirebaseFirestore.getInstance()
@@ -110,7 +110,7 @@ public class CalendarActivity extends AppCompatActivity {
                                 "Unable to load events"));
     }
 
-    // Display events taking place on the selected date
+    // Show events on the selected date
     private void showEventsForDate() {
 
         selectedEvents.clear();
@@ -130,7 +130,7 @@ public class CalendarActivity extends AppCompatActivity {
                         .atZone(dublinZone)
                         .toLocalDate();
 
-                // Include events spanning multiple days
+                // Include events that last several days
                 if (!selectedDate.isBefore(start)
                         && !selectedDate.isAfter(end)) {
 
@@ -143,7 +143,7 @@ public class CalendarActivity extends AppCompatActivity {
                 }
 
             } catch (Exception e) {
-                // Skip events containing invalid dates
+                // Skip events with invalid dates
             }
         }
 

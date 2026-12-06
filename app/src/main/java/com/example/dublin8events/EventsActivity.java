@@ -48,7 +48,7 @@ public class EventsActivity extends AppCompatActivity {
 
         backButton.setOnClickListener(v -> finish());
 
-        // Connect the event list to the ListView
+
         adapter = new ArrayAdapter<>(
                 this,
                 android.R.layout.simple_list_item_1,
@@ -57,7 +57,7 @@ public class EventsActivity extends AppCompatActivity {
 
         eventsListView.setAdapter(adapter);
 
-        // Open the selected event's details
+        // Open the selected event
         eventsListView.setOnItemClickListener((parent, view, position, id) -> {
 
             Event selectedEvent = filteredEvents.get(position);
@@ -76,7 +76,7 @@ public class EventsActivity extends AppCompatActivity {
         loadEvents();
     }
 
-    // Retrieve community events from Firestore
+    // Load events from Firestore
     private void loadEvents() {
 
         progressBar.setVisibility(View.VISIBLE);
@@ -116,7 +116,7 @@ public class EventsActivity extends AppCompatActivity {
     private void showMessage(String message) {
         Toast.makeText(this, message, Toast.LENGTH_LONG).show();
     }
-    // Configure the category dropdown
+
     private void setupCategoryFilter() {
 
         String[] categories = {
@@ -161,7 +161,7 @@ public class EventsActivity extends AppCompatActivity {
                 });
     }
 
-    // Display only events matching the selected category
+    // Show events in the selected category
     private void applyCategoryFilter() {
 
         String selectedCategory =

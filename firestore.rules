@@ -13,7 +13,7 @@ service cloud.firestore {
         get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == "admin";
     }
 
-    // User accounts
+    // User profiles
     match /users/{userId} {
 
       allow read: if isSignedIn() &&
@@ -29,7 +29,7 @@ service cloud.firestore {
 
       allow delete: if false;
 
-      // User subscriptions
+      // Saved events for each user
       match /subscriptions/{eventId} {
 
         allow read, delete: if isSignedIn() &&
@@ -47,13 +47,13 @@ service cloud.firestore {
       }
     }
 
-    // Community events
+    // Events
     match /events/{eventId} {
       allow read: if isSignedIn();
       allow create, update, delete: if isAdmin();
     }
 
-    // Event surveys
+    // Surveys for each event
     match /surveys/{eventId} {
 
       allow read: if isSignedIn();
@@ -71,7 +71,7 @@ service cloud.firestore {
 
       allow update, delete: if false;
 
-      // Individual survey responses
+      // One response per user
       match /responses/{userId} {
 
         allow read: if isAdmin() ||

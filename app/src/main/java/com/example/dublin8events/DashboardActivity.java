@@ -33,7 +33,7 @@ public class DashboardActivity extends AppCompatActivity {
 
         FirebaseUser currentUser = auth.getCurrentUser();
 
-        // Prevent access without authentication
+        // Return to login if not signed in
         if (currentUser == null) {
             logout();
             return;
@@ -42,7 +42,7 @@ public class DashboardActivity extends AppCompatActivity {
         loadUserRole(currentUser.getUid());
     }
 
-    // Retrieve the user's role from Firestore
+    // Get the account role from Firestore
     private void loadUserRole(String userId) {
 
         db.collection("users").document(userId)
@@ -66,7 +66,7 @@ public class DashboardActivity extends AppCompatActivity {
                 });
     }
 
-    // Display administrator options
+    // Show admin options
     private void showAdminDashboard() {
 
         TextView title = findViewById(R.id.dashboardTitle);
@@ -108,7 +108,7 @@ public class DashboardActivity extends AppCompatActivity {
         });
     }
 
-    // Display regular user options
+    // Show user options
     private void showUserDashboard() {
 
         TextView title = findViewById(R.id.dashboardTitle);
@@ -146,7 +146,7 @@ public class DashboardActivity extends AppCompatActivity {
         });
     }
 
-    // Sign out and return to the login screen
+    // Return to login after signing out
     private void logout() {
 
         auth.signOut();
@@ -163,7 +163,7 @@ public class DashboardActivity extends AppCompatActivity {
     private void showMessage(String message) {
         Toast.makeText(this, message, Toast.LENGTH_SHORT).show();
     }
-    // Import the supplied community events into Firestore
+    // Import the sample events
     private void importSampleEvents() {
 
         Button importButton = findViewById(R.id.importEventsButton);

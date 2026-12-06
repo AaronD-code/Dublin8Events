@@ -29,11 +29,11 @@ public class MainActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_main);
 
-        // Initialise Firebase
+        // Set up Firebase
         auth = FirebaseAuth.getInstance();
         db = FirebaseFirestore.getInstance();
 
-        // Connect Java code to XML components
+
         emailInput = findViewById(R.id.emailInput);
         passwordInput = findViewById(R.id.passwordInput);
 
@@ -44,7 +44,7 @@ public class MainActivity extends AppCompatActivity {
         registerButton.setOnClickListener(v -> registerUser());
     }
 
-    // Validate the user's input
+    // Check email and password
     private boolean validateInput(String email, String password) {
 
         if (!Patterns.EMAIL_ADDRESS.matcher(email).matches()) {
@@ -60,7 +60,7 @@ public class MainActivity extends AppCompatActivity {
         return true;
     }
 
-    // Register a new Firebase account
+    // Register a new account
     private void registerUser() {
 
         String email = emailInput.getText().toString().trim();
@@ -79,7 +79,7 @@ public class MainActivity extends AppCompatActivity {
                         showMessage("Registration failed: " + e.getMessage()));
     }
 
-    // Create a user profile in Firestore if one does not exist
+    // Create a profile only if it does not exist
     private void createUserProfile(String userId, String email) {
 
         db.collection("users").document(userId).get()
@@ -105,7 +105,7 @@ public class MainActivity extends AppCompatActivity {
                         showMessage("Unable to load user profile"));
     }
 
-    // Log in an existing user
+
     private void loginUser() {
 
         String email = emailInput.getText().toString().trim();
@@ -124,11 +124,11 @@ public class MainActivity extends AppCompatActivity {
                         showMessage("Login failed: " + e.getMessage()));
     }
 
-    // Display feedback to the user
+
     private void showMessage(String message) {
         Toast.makeText(this, message, Toast.LENGTH_LONG).show();
     }
-    // Open the dashboard after successful authentication
+    // Open the dashboard after login
     private void openDashboard() {
         Intent intent = new Intent(this, DashboardActivity.class);
         startActivity(intent);

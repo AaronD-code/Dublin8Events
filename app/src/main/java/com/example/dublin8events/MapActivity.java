@@ -82,14 +82,14 @@ public class MapActivity extends AppCompatActivity {
         loadEvents();
     }
 
-    // Centre the map on Dublin
+
     private void resetMapPosition() {
         map.getController().setZoom(12.0);
         map.getController().setCenter(
                 new GeoPoint(53.3498, -6.2603));
     }
 
-    // Retrieve events from Firestore
+    // Load events from Firestore
     private void loadEvents() {
 
         FirebaseFirestore.getInstance()
@@ -114,7 +114,7 @@ public class MapActivity extends AppCompatActivity {
                 });
     }
 
-    // Display event markers
+
     private void displayEvents(ArrayList<Event> eventList) {
 
         map.getOverlays().clear();
@@ -156,7 +156,7 @@ public class MapActivity extends AppCompatActivity {
         map.invalidate();
     }
 
-    // Check whether location permission has been granted
+
     private boolean hasLocationPermission() {
 
         return ActivityCompat.checkSelfPermission(
@@ -168,7 +168,7 @@ public class MapActivity extends AppCompatActivity {
                 == PackageManager.PERMISSION_GRANTED;
     }
 
-    // Request permission or retrieve the current location
+    // Ask for permission before using location
     private void findNearbyEvents() {
 
         if (!hasLocationPermission()) {
@@ -187,7 +187,7 @@ public class MapActivity extends AppCompatActivity {
         getCurrentLocation();
     }
 
-    // Handle the user's permission choice
+
     @Override
     public void onRequestPermissionsResult(
             int requestCode,
@@ -207,7 +207,7 @@ public class MapActivity extends AppCompatActivity {
         }
     }
 
-    // Obtain the user's current location
+    // Get the current location
     private void getCurrentLocation() {
 
         LocationManager manager = (LocationManager)
@@ -283,7 +283,7 @@ public class MapActivity extends AppCompatActivity {
         }
     }
 
-    // Find events within five kilometres
+    // Keep events within 5 km
     private void filterNearbyEvents(Location userLocation) {
 
         ArrayList<Event> nearbyEvents = new ArrayList<>();
@@ -306,7 +306,7 @@ public class MapActivity extends AppCompatActivity {
 
         displayEvents(nearbyEvents);
 
-        // Add the user's current location to the map
+        // Mark the current location on the map
         GeoPoint userPoint = new GeoPoint(
                 userLocation.getLatitude(),
                 userLocation.getLongitude());

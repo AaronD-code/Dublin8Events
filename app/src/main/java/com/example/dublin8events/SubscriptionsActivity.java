@@ -47,7 +47,7 @@ public class SubscriptionsActivity extends AppCompatActivity {
 
         list.setAdapter(adapter);
 
-        // Open the selected subscribed event
+        // Open the saved event
         list.setOnItemClickListener((parent, view, position, id) -> {
 
             Event event = subscribedEvents.get(position);
@@ -64,14 +64,14 @@ public class SubscriptionsActivity extends AppCompatActivity {
                 .setOnClickListener(v -> finish());
     }
 
-    // Refresh when returning from the event details screen
+    // Refresh the list after returning from event details
     @Override
     protected void onResume() {
         super.onResume();
         loadSubscriptions();
     }
 
-    // Retrieve the current user's subscriptions
+    // Load saved events for this user
     private void loadSubscriptions() {
 
         FirebaseUser user = FirebaseAuth.getInstance()
@@ -118,7 +118,7 @@ public class SubscriptionsActivity extends AppCompatActivity {
                 });
     }
 
-    // Match subscriptions to their event information
+    // Match saved IDs with event details
     private void loadSubscribedEvents(Set<String> eventIds) {
 
         db.collection("events")

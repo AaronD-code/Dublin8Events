@@ -94,7 +94,7 @@ public class AddEventActivity extends AppCompatActivity {
         checkAdminAccess();
     }
 
-    // Only administrators can create events
+    // Check admin access before enabling the form
     private void checkAdminAccess() {
 
         FirebaseUser user = FirebaseAuth.getInstance().getCurrentUser();
@@ -121,7 +121,7 @@ public class AddEventActivity extends AppCompatActivity {
                 });
     }
 
-    // Categories taken from the supplied event dataset
+    // Use categories from the sample data
     private void setupCategories() {
 
         String[] categories = {
@@ -148,7 +148,7 @@ public class AddEventActivity extends AppCompatActivity {
         categorySpinner.setAdapter(adapter);
     }
 
-    // Allow the administrator to select a date and time
+    // Pick the event date and time
     private void selectDate(boolean isStartDate) {
 
         Calendar selected = Calendar.getInstance(
@@ -208,7 +208,7 @@ public class AddEventActivity extends AppCompatActivity {
         datePicker.show();
     }
 
-    // Convert dates to the format used by the imported events
+    // Store dates in UTC to match the sample data
     private String formatDate(Calendar date) {
 
         SimpleDateFormat format = new SimpleDateFormat(
@@ -221,12 +221,12 @@ public class AddEventActivity extends AppCompatActivity {
         return format.format(date.getTime());
     }
 
-    // Retrieve text from an input field
+
     private String getText(EditText input) {
         return input.getText().toString().trim();
     }
 
-    // Validate and save the new event
+    // Check the form before saving
     private void saveEvent() {
 
         String title = getText(titleInput);
@@ -285,7 +285,7 @@ public class AddEventActivity extends AppCompatActivity {
             return;
         }
 
-        // Generate a unique Firestore document ID
+        // Create a new event ID
         DocumentReference eventRef =
                 db.collection("events").document();
 
@@ -310,7 +310,7 @@ public class AddEventActivity extends AppCompatActivity {
         event.put("capacity", capacity);
         event.put("free", freeCheckbox.isChecked());
 
-        // Prevent repeated submissions
+        // Disable the save button while saving
         saveButton.setEnabled(false);
 
         eventRef.set(event)
@@ -328,7 +328,7 @@ public class AddEventActivity extends AppCompatActivity {
         Toast.makeText(this, message, Toast.LENGTH_LONG).show();
     }
 
-    // Automatically retrieve coordinates from the venue address
+    // Find coordinates using the address
     private void findCoordinates() {
 
         String address = getText(addressInput);
@@ -353,7 +353,7 @@ public class AddEventActivity extends AppCompatActivity {
 
         status.setText("Searching for address...");
 
-        // Perform the network lookup away from the UI thread
+        // Run the lookup in the background so the screen stays responsive
         new Thread(() -> {
 
             try {

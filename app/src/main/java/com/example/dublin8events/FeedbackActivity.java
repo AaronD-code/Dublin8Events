@@ -107,7 +107,7 @@ public class FeedbackActivity extends AppCompatActivity {
         checkAdminAccess();
     }
 
-    // Only administrators may view all survey responses
+    // Check admin access before loading feedback
     private void checkAdminAccess() {
 
         FirebaseUser user = FirebaseAuth.getInstance()
@@ -141,7 +141,7 @@ public class FeedbackActivity extends AppCompatActivity {
                 });
     }
 
-    // Retrieve all published surveys
+    // Load published surveys
     private void loadSurveys() {
 
         db.collection("surveys")
@@ -180,7 +180,7 @@ public class FeedbackActivity extends AppCompatActivity {
                                 "Unable to load surveys"));
     }
 
-    // Retrieve responses for the selected survey
+    // Load feedback for the selected survey
     private void loadResponses(String surveyId) {
 
         summaryText.setText("Loading feedback...");
@@ -195,7 +195,7 @@ public class FeedbackActivity extends AppCompatActivity {
                 .get(Source.SERVER)
                 .addOnSuccessListener(result -> {
 
-                    // Ignore results from a previously selected survey
+                    // Ignore old results if the selected survey has changed
                     if (!surveyId.equals(selectedSurveyId)) {
                         return;
                     }
