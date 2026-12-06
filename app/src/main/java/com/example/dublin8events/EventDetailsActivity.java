@@ -26,6 +26,10 @@ import android.content.Intent;
 import android.content.ActivityNotFoundException;
 import android.provider.CalendarContract;
 
+import android.view.View;
+import android.widget.EditText;
+import android.widget.RatingBar;
+
 public class EventDetailsActivity extends AppCompatActivity {
 
     private FirebaseFirestore db;
@@ -83,6 +87,7 @@ public class EventDetailsActivity extends AppCompatActivity {
                     if (event != null) {
                         displayEvent(event);
                         checkSubscription();
+                        loadSurvey();
                     } else {
                         showMessage("Event not found");
                         finish();
@@ -286,5 +291,155 @@ public class EventDetailsActivity extends AppCompatActivity {
             showMessage("Unable to add event to calendar");
         }
     }
+
+    // Retrieve the survey associated with this event
+    private void loadSurvey() {
+
+        FirebaseUser user = FirebaseAuth.getInstance()
+                .getCurrentUser();
+
+        if (user == null) {
+            return;
+        }
+
+        db.collection("surveys")
+                .document(eventId)
+                .get(Source.SERVER)
+                .addOnSuccessListener(document -> {
+
+                    if (!document.exists()) {
+                        return;
+                    }
+
+                    findViewById(R.id.surveySection)
+                            .setVisibility(View.VISIBLE);
+
+                    setText(R.id.surveyQuestion,
+                            document.getString("question"));
+
+                    DocumentReference responseRef =
+                            document.getReference()
+                                    .collection("responses")
+                                    .document(user.getUid());
+
+                    checkSurveyResponse(responseRef);
+                })
+                .addOnFailureListener(e ->
+                        showMessage("Unable to load event survey"));
+    }
+
+    // Check whether the user has already submitted feedback
+    private void checkSurveyResponse(
+            DocumentReference responseRef) {
+
+        Button submitButton =
+                findViewById(R.id.submitSurveyButton);
+
+        RatingBar ratingBar =
+                findViewById(R.id.surveyRating);
+
+        EditText commentInput =
+                findViewById(R.id.surveyComment);
+
+        responseRef.get(Source.SERVER)
+                .addOnSuccessListener(document -> {
+
+                    if (document.exists()) {
+
+                        Long rating = document.getLong("rating");
+
+                        if (rating != null) {
+                            ratingBar.setRating(rating.floatValue());
+                        }
+
+                        commentInput.setText(
+                                document.getString("comment"));
+
+                        markSurveyCompleted();
+
+                    } else {
+
+                        submitButton.setEnabled(true);
+
+                        submitButton.setOnClickListener(v ->
+                                submitSurveyResponse(responseRef));
+                    }
+                })
+                .addOnFailureListener(e ->
+                        setText(R.id.surveyStatus,
+                                "Unable to check previous feedback"));
+    }
+
+    // Validate and submit the user's feedback
+    private void submitSurveyResponse(
+            DocumentReference responseRef) {
+
+        RatingBar ratingBar =
+                findViewById(R.id.surveyRating);
+
+        EditText commentInput =
+                findViewById(R.id.surveyComment);
+
+        Button submitButton =
+                findViewById(R.id.submitSurveyButton);
+
+        int rating = (int) ratingBar.getRating();
+
+        String comment = commentInput.getText()
+                .toString().trim();
+
+        if (rating < 1 || rating > 5) {
+            showMessage("Please select a rating from 1 to 5");
+            return;
+        }
+
+        if (comment.isEmpty()) {
+            commentInput.setError("Please enter your feedback");
+            return;
+        }
+
+        submitButton.setEnabled(false);
+
+        Map<String, Object> response = new HashMap<>();
+
+        response.put("rating", rating);
+        response.put("comment", comment);
+        response.put("submittedAt",
+                FieldValue.serverTimestamp());
+
+        responseRef.set(response)
+                .addOnSuccessListener(unused -> {
+
+                    markSurveyCompleted();
+
+                    showMessage("Feedback submitted successfully");
+                })
+                .addOnFailureListener(e -> {
+
+                    submitButton.setEnabled(true);
+
+                    showMessage("Unable to submit feedback: "
+                            + e.getMessage());
+                });
+    }
+
+    // Prevent duplicate survey responses
+    private void markSurveyCompleted() {
+
+        findViewById(R.id.surveyRating).setEnabled(false);
+
+        findViewById(R.id.surveyComment).setEnabled(false);
+
+        Button submitButton =
+                findViewById(R.id.submitSurveyButton);
+
+        submitButton.setEnabled(false);
+
+        submitButton.setText("Feedback Submitted");
+
+        setText(R.id.surveyStatus,
+                "Thank you for completing this survey.");
+    }
+
 
 }

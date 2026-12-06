@@ -120,6 +120,71 @@
             android:enabled="false"
             android:layout_marginBottom="8dp" />
 
+
+        <LinearLayout
+            android:id="@+id/surveySection"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:visibility="gone"
+            android:layout_marginTop="24dp"
+            android:layout_marginBottom="16dp">
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Event Feedback"
+                android:textSize="22sp"
+                android:textStyle="bold"
+                android:layout_marginBottom="12dp" />
+
+            <TextView
+                android:id="@+id/surveyQuestion"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:textSize="16sp"
+                android:layout_marginBottom="12dp" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Your rating (1–5)" />
+
+            <RatingBar
+                android:id="@+id/surveyRating"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:numStars="5"
+                android:stepSize="1"
+                android:rating="0" />
+
+            <EditText
+                android:id="@+id/surveyComment"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:hint="Write your feedback"
+                android:inputType="textMultiLine|textCapSentences"
+                android:minLines="3"
+                android:maxLength="2000"
+                android:gravity="top" />
+
+            <Button
+                android:id="@+id/submitSurveyButton"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Submit Feedback"
+                android:enabled="false" />
+
+            <TextView
+                android:id="@+id/surveyStatus"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:textSize="14sp"
+                android:layout_marginTop="8dp" />
+
+        </LinearLayout>
+
+
         <Button
             android:id="@+id/backToEventsButton"
             android:layout_width="match_parent"

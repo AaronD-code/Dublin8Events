@@ -1,14 +1,13 @@
+
 rules_version = '2';
 
 service cloud.firestore {
   match /databases/{database}/documents {
 
-    // Check whether the user is logged in
     function isSignedIn() {
       return request.auth != null;
     }
 
-    // Check whether the user is an administrator
     function isAdmin() {
       return isSignedIn() &&
         get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == "admin";
@@ -29,12 +28,69 @@ service cloud.firestore {
         request.resource.data.role == resource.data.role;
 
       allow delete: if false;
+
+      // User subscriptions
+      match /subscriptions/{eventId} {
+
+        allow read, delete: if isSignedIn() &&
+          request.auth.uid == userId;
+
+        allow create: if isSignedIn() &&
+          request.auth.uid == userId &&
+          request.resource.data.keys().hasOnly(
+            ["eventId", "subscribedAt"]) &&
+          request.resource.data.eventId == eventId &&
+          request.resource.data.subscribedAt == request.time &&
+          exists(/databases/$(database)/documents/events/$(eventId));
+
+        allow update: if false;
+      }
     }
 
     // Community events
     match /events/{eventId} {
       allow read: if isSignedIn();
       allow create, update, delete: if isAdmin();
+    }
+
+    // Event surveys
+    match /surveys/{eventId} {
+
+      allow read: if isSignedIn();
+
+      allow create: if isAdmin() &&
+        request.resource.data.keys().hasOnly(
+          ["eventId", "eventTitle", "question", "createdAt"]) &&
+        request.resource.data.eventId == eventId &&
+        request.resource.data.question is string &&
+        request.resource.data.question.size() > 0 &&
+        request.resource.data.question.size() <= 500 &&
+        request.resource.data.eventTitle is string &&
+        request.resource.data.createdAt == request.time &&
+        exists(/databases/$(database)/documents/events/$(eventId));
+
+      allow update, delete: if false;
+
+      // Individual survey responses
+      match /responses/{userId} {
+
+        allow read: if isAdmin() ||
+          (isSignedIn() && request.auth.uid == userId);
+
+        allow create: if isSignedIn() &&
+          request.auth.uid == userId &&
+          exists(/databases/$(database)/documents/surveys/$(eventId)) &&
+          request.resource.data.keys().hasOnly(
+            ["rating", "comment", "submittedAt"]) &&
+          request.resource.data.rating is int &&
+          request.resource.data.rating >= 1 &&
+          request.resource.data.rating <= 5 &&
+          request.resource.data.comment is string &&
+          request.resource.data.comment.size() <= 2000 &&
+          request.resource.data.submittedAt == request.time;
+
+        allow update, delete: if false;
+      }
     }
   }
 }
