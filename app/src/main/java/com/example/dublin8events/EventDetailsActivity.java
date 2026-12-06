@@ -2,23 +2,34 @@
 package com.example.dublin8events;
 
 import android.os.Bundle;
+import android.widget.Button;
 import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
 
+import com.google.firebase.auth.FirebaseAuth;
+import com.google.firebase.auth.FirebaseUser;
+import com.google.firebase.firestore.DocumentReference;
+import com.google.firebase.firestore.FieldValue;
 import com.google.firebase.firestore.FirebaseFirestore;
+import com.google.firebase.firestore.Source;
 
 import java.time.Instant;
 import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
+import java.util.HashMap;
 import java.util.Locale;
-import android.content.Intent;
+import java.util.Map;
 
 public class EventDetailsActivity extends AppCompatActivity {
 
     private FirebaseFirestore db;
     private String eventId;
+
+    private Button subscribeButton;
+    private DocumentReference subscriptionRef;
+    private boolean subscribed = false;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -27,23 +38,36 @@ public class EventDetailsActivity extends AppCompatActivity {
 
         db = FirebaseFirestore.getInstance();
 
-        // Retrieve the selected event ID
         eventId = getIntent().getStringExtra("eventId");
+
+        subscribeButton = findViewById(R.id.subscribeButton);
+
+        subscribeButton.setEnabled(false);
+
+        subscribeButton.setOnClickListener(v -> toggleSubscription());
 
         findViewById(R.id.backToEventsButton)
                 .setOnClickListener(v -> finish());
 
-        if (eventId == null || eventId.isEmpty()) {
-            showMessage("No event selected");
-            showMessage("No event selected");
+        FirebaseUser user = FirebaseAuth.getInstance()
+                .getCurrentUser();
+
+        if (user == null || eventId == null || eventId.isEmpty()) {
+            showMessage("Unable to open event");
             finish();
             return;
         }
 
+        // Each user has their own subscriptions
+        subscriptionRef = db.collection("users")
+                .document(user.getUid())
+                .collection("subscriptions")
+                .document(eventId);
+
         loadEventDetails();
     }
 
-    // Retrieve the selected event from Firestore
+    // Retrieve event information
     private void loadEventDetails() {
 
         db.collection("events").document(eventId)
@@ -54,6 +78,7 @@ public class EventDetailsActivity extends AppCompatActivity {
 
                     if (event != null) {
                         displayEvent(event);
+                        checkSubscription();
                     } else {
                         showMessage("Event not found");
                         finish();
@@ -65,7 +90,82 @@ public class EventDetailsActivity extends AppCompatActivity {
                 });
     }
 
-    // Display the event information
+    // Check whether the user is already subscribed
+    private void checkSubscription() {
+
+        subscriptionRef.get(Source.SERVER)
+                .addOnSuccessListener(document -> {
+
+                    subscribed = document.exists();
+
+                    updateSubscriptionButton();
+
+                    subscribeButton.setEnabled(true);
+                })
+                .addOnFailureListener(e ->
+                        showMessage("Unable to check subscription"));
+    }
+
+    // Subscribe or unsubscribe from the event
+    private void toggleSubscription() {
+
+        subscribeButton.setEnabled(false);
+
+        if (subscribed) {
+
+            subscriptionRef.delete()
+                    .addOnSuccessListener(unused -> {
+
+                        subscribed = false;
+
+                        updateSubscriptionButton();
+
+                        subscribeButton.setEnabled(true);
+
+                        showMessage("Unsubscribed successfully");
+                    })
+                    .addOnFailureListener(e -> {
+                        subscribeButton.setEnabled(true);
+                        showMessage("Unable to unsubscribe");
+                    });
+
+        } else {
+
+            Map<String, Object> subscription = new HashMap<>();
+
+            subscription.put("eventId", eventId);
+            subscription.put("subscribedAt",
+                    FieldValue.serverTimestamp());
+
+            subscriptionRef.set(subscription)
+                    .addOnSuccessListener(unused -> {
+
+                        subscribed = true;
+
+                        updateSubscriptionButton();
+
+                        subscribeButton.setEnabled(true);
+
+                        showMessage("Subscribed successfully");
+                    })
+                    .addOnFailureListener(e -> {
+                        subscribeButton.setEnabled(true);
+                        showMessage("Unable to subscribe: "
+                                + e.getMessage());
+                    });
+        }
+    }
+
+    private void updateSubscriptionButton() {
+
+        if (subscribed) {
+            subscribeButton.setText("Unsubscribe from Event");
+        } else {
+            subscribeButton.setText("Subscribe to Event");
+        }
+    }
+
+    // Display event information
     private void displayEvent(Event event) {
 
         setText(R.id.detailTitle, event.getTitle());
@@ -99,7 +199,7 @@ public class EventDetailsActivity extends AppCompatActivity {
                 "Recurrence: " + event.getRecurrence());
     }
 
-    // Convert UTC dates into readable Dublin dates
+    // Format event dates in Irish local time
     private String formatDate(String date) {
 
         if (date == null || date.isEmpty()) {
@@ -107,6 +207,7 @@ public class EventDetailsActivity extends AppCompatActivity {
         }
 
         try {
+
             DateTimeFormatter formatter =
                     DateTimeFormatter.ofPattern(
                             "dd MMM yyyy, HH:mm", Locale.UK);
@@ -120,7 +221,6 @@ public class EventDetailsActivity extends AppCompatActivity {
         }
     }
 
-    // Update a TextView using its ID
     private void setText(int viewId, String text) {
         TextView textView = findViewById(viewId);
         textView.setText(text);

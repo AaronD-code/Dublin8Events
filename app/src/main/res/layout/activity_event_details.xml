@@ -105,6 +105,14 @@
             android:layout_marginBottom="24dp" />
 
         <Button
+            android:id="@+id/subscribeButton"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Subscribe to Event"
+            android:enabled="false"
+            android:layout_marginBottom="8dp" />
+
+        <Button
             android:id="@+id/backToEventsButton"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
